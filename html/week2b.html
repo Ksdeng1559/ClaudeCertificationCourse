@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 2b — Claude Code Config (20%) — CCA-F Course</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#161923; --border:#262b3a; --text:#e6e8ee; --muted:#9aa1b2;
+  --accent:#7c9cff; --accent2:#5fd3a3; --code-bg:#1d2130;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+nav{width:270px;flex:none;background:var(--panel);border-right:1px solid var(--border);padding:24px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav h1{font-size:15px;color:var(--accent);margin:0 0 4px}
+nav .sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+nav a{display:block;padding:8px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:14px;margin-bottom:2px}
+nav a:hover{background:var(--code-bg)}
+nav a.active{background:var(--accent);color:#0f1115;font-weight:600}
+nav .weight{color:var(--muted);font-size:12px;float:right}
+main{flex:1;padding:40px 48px;max-width:880px}
+h1{font-size:28px;border-bottom:1px solid var(--border);padding-bottom:12px}
+h2{font-size:22px;color:var(--accent);margin-top:48px;border-top:1px solid var(--border);padding-top:32px}
+h3{font-size:17px;color:var(--accent2);margin-top:28px}
+h3.q{background:var(--panel);border:1px solid var(--border);border-radius:8px 8px 0 0;padding:10px 14px;margin:24px 0 0;font-size:14px;color:var(--muted)}
+em{color:var(--muted)}
+code{background:var(--code-bg);padding:2px 5px;border-radius:4px;font-size:0.9em}
+pre{background:var(--code-bg);padding:14px;border-radius:8px;overflow-x:auto}
+ul{padding-left:22px}
+li{margin:6px 0}
+details{background:var(--panel);border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:2px 14px 14px;margin-bottom:8px}
+summary{cursor:pointer;color:var(--accent);padding:10px 0;font-weight:600;font-size:13px}
+hr{border:none;border-top:1px solid var(--border);margin:36px 0}
+a{color:var(--accent)}
+.crumbs{color:var(--muted);font-size:13px;margin-bottom:8px}
+.nav-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+@media (max-width:800px){body{flex-direction:column}nav{width:100%;height:auto;position:relative}main{padding:24px}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>CCA-F Self-Taught Course</h1>
+  <div class="sub">Claude Certified Architect — Foundations</div>
+  <a class="" href="index.html">Course Home</a>
+<a class="" href="week1.html">Week 1 — Agentic Architecture (27%)</a>
+<a class="" href="week2a.html">Week 2a — Tool Design & MCP (18%)</a>
+<a class="active" href="week2b.html">Week 2b — Claude Code Config (20%)</a>
+<a class="" href="week3.html">Week 3 — Prompt Engineering (20%)</a>
+<a class="" href="week4.html">Week 4 — Context & Reliability (15%)</a>
+  <div class="nav-footer">Compiled from learn-claude plugin content + guide_en.md.<br>Answers collapsed — click to reveal.</div>
+</nav>
+<main>
+<h1>Week 2b — Domain 3: Claude Code Configuration (20%)</h1>
+<h2>d3-01 — CLAUDE.md Hierarchy</h2>
+<p><em>Task statement: "3.1 Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization"</em></p>
+<h2>Lesson</h2>
+<p>Every Claude Code session starts with no knowledge of your project. CLAUDE.md files fix that: they are standing instructions that Claude Code reads automatically at session start and stitches into the system prompt. Because they load on every boot, where you put them and how you organize them matters as much as what they say.</p>
+<p>There are three levels in the hierarchy. User-level lives at <code>~/.claude/CLAUDE.md</code> in your home directory: it applies to every project on your machine but belongs to you alone — it is never committed, so nothing in it reaches teammates. Project-level lives in the repository (root <code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code>), travels through version control, and applies to everyone who clones. Directory-level files sit inside a subfolder and scope their instructions to work in that folder.</p>
+<p>The exam's favorite diagnostic flows directly from this: a rule that works perfectly for one developer but is ignored on every teammate's machine is sitting at user level. It never entered git, so their clones never saw it. The fix is always to move the rule to the project-level file, not to rewrite the rule itself. Any team-shared convention — "run lint before commit," naming standards, architecture decisions — belongs at project level.</p>
+<p>The second theme is modular organization. A single monolithic CLAUDE.md that has absorbed every preference, style rule, and convention gets injected in full at every session start, wasting tokens on content that rarely applies. The remedy is to keep the root file lean and use the <code>@import</code> syntax to reference external files selectively, and to break topic-specific material into focused files under <code>.claude/rules/</code> (for example, one file for database conventions and another for API security). When behavior drifts and you are not sure which instructions are actually active, the <code>/memory</code> command shows exactly which memory files are loaded in the current session — check it before guessing.</p>
+<p>Expect questions that hand you a symptom (teammate not getting standards, token bloat, mystery behavior) and ask which level or mechanism is at fault.</p>
+<h2>Key facts</h2>
+<ul>
+<li>The hierarchy has three levels: user (<code>~/.claude/CLAUDE.md</code>), project (root <code>CLAUDE.md</code> or <code>.claude/CLAUDE.md</code>), and directory-level files scoped to a subfolder.</li>
+<li>User-level settings apply only to that user; instructions in <code>~/.claude/CLAUDE.md</code> are not shared with teammates because they never enter version control.</li>
+<li>Project-level CLAUDE.md is committed to the repo and ships with every clone — the correct home for team-wide conventions.</li>
+<li>Diagnostic pattern: a rule that works for one developer but not teammates is trapped in a user-level file; move it to project level.</li>
+<li>The <code>@import</code> syntax references external files from CLAUDE.md, keeping the root file modular instead of monolithic.</li>
+<li>The <code>.claude/rules/</code> directory organizes topic-specific rule files (e.g., database conventions, API security) split out of a large CLAUDE.md.</li>
+<li>The <code>/memory</code> command verifies which memory files are currently loaded — the first step when diagnosing configuration drift.</li>
+<li>CLAUDE.md content is injected automatically at session start, so an oversized monolithic file costs tokens on every session.</li>
+</ul>
+<h2>Exam traps</h2>
+<ul>
+<li>Any option that fixes "teammates don't get the standards" by rewording the rule or strengthening the prompt is wrong — the root cause is placement (user level vs project level), not phrasing.</li>
+<li>Putting team-shared configuration in the home-directory file is the classic wrong answer; it can never reach version control.</li>
+<li>Options that keep everything in one giant always-loaded CLAUDE.md (treating it as a knowledge base) lose to <code>@import</code> plus focused <code>.claude/rules/</code> files.</li>
+<li>Guessing at which instructions are active instead of running <code>/memory</code> — the exam rewards verifying loaded memory files over speculation.</li>
+</ul>
+<h3>Practice Questions — CLAUDE.md Hierarchy</h3>
+<div class="qhead"><h3>Q d3-01-q01</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A senior engineer added a rule — "all data access must go through the repository layer, never raw SQL in controllers" — and Claude Code follows it flawlessly on her laptop. Every other developer on the team reports that Claude generates raw SQL in controllers anyway. What should she do?
+- A) Reword the rule with stronger, more explicit language so Claude weighs it more heavily
+- B) Move the rule from her <code>~/.claude/CLAUDE.md</code> into the project's root CLAUDE.md and commit it
+- C) Ask each teammate to run <code>/memory</code> at the start of every session to reload instructions
+- D) Convert the rule into a slash command that teammates invoke before generating code</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> The symptom — works for one developer, ignored everywhere else — means the rule lives at user level, which never enters version control; committing it at project level ships it with every clone. A is wrong because the root cause is placement, not phrasing. C is wrong because <code>/memory</code> only shows what is loaded; it cannot load a file that was never in the repo. D is wrong because a slash command is an on-demand prompt, not a standing convention, and still would not exist in teammates' clones unless committed anyway.</p>
+</details>
+<div class="qhead"><h3>Q d3-01-q02</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A developer wants Claude Code to always answer tersely and follow his personal commit-message style across every repository he works in — but he must not impose these quirks on the twelve other engineers sharing those repositories. Where do these instructions belong?
+- A) In each repository's <code>.claude/CLAUDE.md</code>, since that directory is for configuration
+- B) In a <code>.claude/rules/</code> file with a glob pattern matching all files
+- C) In each repository's root CLAUDE.md, with the file added to <code>.gitignore</code>
+- D) In <code>~/.claude/CLAUDE.md</code> in his home directory</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> User-level <code>~/.claude/CLAUDE.md</code> applies to every project on his machine and is never committed, so teammates are untouched — exactly the scoping he needs. A is wrong because <code>.claude/CLAUDE.md</code> is project-level and version-controlled, pushing his quirks onto the team. B is wrong because path rules scope by file pattern within a project, not by person, and would also be committed. C is wrong because gitignoring the canonical project memory file would fight teammates who need a real shared CLAUDE.md at that path.</p>
+</details>
+<div class="qhead"><h3>Q d3-01-q03</h3></div>
+<p><em>Scenario: Claude Code for Continuous Integration</em></p>
+<p><strong>Stem:</strong>A platform team runs Claude Code in CI for review and test generation. Their project CLAUDE.md has grown to 1,400 lines covering database conventions, API security, frontend styling, and release procedures, and every automated run pays the token cost of the entire file. How should they restructure it?
+- A) Keep the root CLAUDE.md lean and split topics into files under <code>.claude/rules/</code>
+- B) Move the entire contents into a skill so it loads on demand instead of at session start
+- C) Copy the relevant sections into a directory-level CLAUDE.md inside every folder they apply to
+- D) Delete everything except the ten most important rules and rely on PR review to catch the rest</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> A</p>
+<p><strong>Explanation:</strong> The graded remedy for a monolithic CLAUDE.md is a lean root file plus <code>@import</code> and focused <code>.claude/rules/</code> files, so each run carries only what applies. B is wrong because team-wide standards must be reliably active, and burying all of them in one on-demand skill means they may never load. C is wrong because duplicating sections across directories multiplies maintenance without reducing what loads. D is wrong because it discards working conventions instead of reorganizing them — the problem is structure, not the rules' existence.</p>
+</details>
+<div class="qhead"><h3>Q d3-01-q04</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>After a repo reorganization, Claude Code starts generating code that violates conventions the team is certain they wrote down somewhere. Before editing any configuration, a developer wants to see exactly which memory files are active in the current session. What should she run?
+- A) <code>/config</code>, which lists all active configuration sources
+- B) A grep across the repository for every file named CLAUDE.md
+- C) The <code>/memory</code> command, which shows which memory files are loaded
+- D) A fresh session with a verbose flag to print instructions as they load</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> <code>/memory</code> is the diagnostic for configuration drift — it shows precisely which memory files the current session loaded, replacing guesswork. A is wrong because <code>/config</code> deals with settings, not which CLAUDE.md content is active. B is wrong because grepping finds files on disk, not which ones the session actually loaded (a user-level file would not even be in the repo). D is wrong because restarting with extra flags is speculation when a purpose-built inspection command exists.</p>
+</details>
+<div class="qhead"><h3>Q d3-01-q05</h3></div>
+<p><em>Scenario: Claude Code for Continuous Integration</em></p>
+<p><strong>Stem:</strong>A team adopts a new standard — every SQL migration must include a tested rollback — that must be active in every session for every engineer and every CI run. Their root CLAUDE.md is already large, and the tech lead is wary of growing it further. What is the best placement?
+- A) Each engineer's <code>~/.claude/CLAUDE.md</code>, with the standard documented in the onboarding wiki so new hires copy it
+- B) A focused database-conventions file under <code>.claude/rules/</code>, committed to the repo and referenced from the project CLAUDE.md
+- C) A <code>.claude/skills/</code> skill that engineers invoke whenever they write a migration
+- D) Appended to the root CLAUDE.md, since splitting files risks the rule being missed</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> A committed, focused rules file keeps the root lean while the convention still ships to every clone and CI run — modular organization is exactly for this. A is wrong because user-level files never reach version control and depend on humans remembering to copy them. C is wrong because a skill loads only when invoked, and a standard that must always hold cannot depend on someone remembering to invoke it. D works but trades away the modular structure the team needs as the file keeps growing — the always-loaded guarantee does not require a monolith.</p>
+</details>
+<hr />
+<h2>d3-02 — Slash Commands &amp; Skills</h2>
+<p><em>Task statement: "3.2 Create and configure custom slash commands and skills"</em></p>
+<h2>Lesson</h2>
+<p>Slash commands and skills are the two mechanisms for packaging reusable workflows in Claude Code, and the exam tests both where they live and how they are configured.</p>
+<p>A slash command is a saved prompt: drop a markdown file into a commands directory and invoke it with <code>/name</code>. Scope follows location. Commands in the project's <code>.claude/commands/</code> directory are committed to version control, so everyone who clones the repository gets them — this is the answer whenever a whole team needs the same <code>/review</code> or <code>/generate-tests</code> command. Commands in <code>~/.claude/commands/</code> are user-scoped: personal shortcuts that stay on your machine.</p>
+<p>Skills are a step up from saved prompts. A skill is a folder in <code>.claude/skills/</code> containing a <code>SKILL.md</code> file, and Claude loads it on demand rather than at every session start. The <code>SKILL.md</code> frontmatter is where the configuration power lives, and three options are exam favorites. <code>allowed-tools</code> restricts which tools the skill may use — a review skill limited to read operations cannot accidentally write or delete anything. <code>argument-hint</code> documents the parameters a skill expects, prompting the developer for required arguments they forgot to supply. And <code>context: fork</code> runs the skill in an isolated sub-agent context: the skill's messy exploratory work — file reads, searches, verbose logs — happens in the background, and only the synthesized result returns to the main conversation. Reach for <code>context: fork</code> whenever a skill produces verbose output that would otherwise pollute the primary reasoning context.</p>
+<p>Two placement decisions round out the topic. First, skills versus CLAUDE.md: CLAUDE.md is always loaded, so it should carry universal standards; skills load on demand, so occasional workflows belong there rather than bloating every session. Second, teams share skills through the project, but individual developers can create personal variants of team skills when their workflow differs.</p>
+<p>Expect scenario questions about making a command available to everyone who clones, restricting what a skill can touch, and containing verbose skill output — each maps to one specific mechanism.</p>
+<h2>Key facts</h2>
+<ul>
+<li>Project-scoped commands live in <code>.claude/commands/</code> and are shared through version control; user-scoped commands live in <code>~/.claude/commands/</code> and stay personal.</li>
+<li>"The whole team needs a <code>/review</code> command on clone" → create it in <code>.claude/commands/</code> in the project repository.</li>
+<li>Skills live in <code>.claude/skills/</code> as folders with <code>SKILL.md</code> files configured via YAML frontmatter.</li>
+<li><code>context: fork</code> runs a skill in an isolated sub-agent context so verbose output stays out of the main conversation and only the final result returns.</li>
+<li><code>allowed-tools</code> frontmatter restricts a skill's tool access — e.g., a review-only skill gets read operations, preventing accidental destructive writes.</li>
+<li><code>argument-hint</code> frontmatter prompts developers for required parameters they did not supply.</li>
+<li>Decision rule: CLAUDE.md holds always-loaded universal standards; skills hold on-demand workflows.</li>
+<li>Developers can create personal variants of team skills to customize shared workflows.</li>
+</ul>
+<h2>Exam traps</h2>
+<ul>
+<li>Placing a team command in the home-directory commands folder — it never reaches teammates; project <code>.claude/commands/</code> is the shared location.</li>
+<li>Stuffing an occasional workflow into CLAUDE.md (always loaded, tokens on every session) when an on-demand skill is the right container.</li>
+<li>Handling a skill's verbose output with prompt instructions ("be concise") instead of the structural fix, <code>context: fork</code>.</li>
+<li>Trusting a prompt to keep a review skill from writing files instead of restricting it with <code>allowed-tools</code> — the frontmatter guarantee beats the instruction.</li>
+</ul>
+<h3>Practice Questions — Slash Commands &amp; Skills</h3>
+<div class="qhead"><h3>Q d3-02-q06</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A team lead writes a <code>/scaffold-endpoint</code> prompt that generates API endpoints following the team's controller, validation, and test layout. She wants every developer to have it automatically the moment they clone the repository. Where should the command live?
+- A) A markdown file in the project's <code>.claude/commands/</code> directory, committed to version control
+- B) A markdown file in <code>~/.claude/commands/</code>, with setup docs telling teammates to copy it
+- C) A section in the project CLAUDE.md describing the scaffolding steps for Claude to follow
+- D) A folder in her home directory's skills path so it loads on demand for everyone</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> A</p>
+<p><strong>Explanation:</strong> Project-scoped commands in <code>.claude/commands/</code> travel through version control, so every clone gets <code>/scaffold-endpoint</code> with zero setup. B is wrong because the home directory is user-scoped — teammates only get it if they manually copy it, which is exactly what she wants to avoid. C is wrong because CLAUDE.md prose loads every session and is not an invocable command. D is wrong because anything under her home directory stays on her machine regardless of how it loads.</p>
+</details>
+<div class="qhead"><h3>Q d3-02-q07</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>A team ships a <code>/security-audit</code> skill that inspects code and reports vulnerabilities. During a demo it "helpfully" rewrote a vulnerable function while auditing it, alarming the security team, who require that audits can never modify the codebase. What is the correct fix?
+- A) Add "you are strictly read-only; never modify files" to the top of SKILL.md
+- B) Require developers to run the skill only inside plan mode
+- C) Set <code>allowed-tools</code> in the SKILL.md frontmatter to permit only read operations
+- D) Set <code>context: fork</code> so the skill's changes happen in an isolated context</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> <code>allowed-tools</code> is a structural restriction — a skill without write tools cannot modify files no matter how it reasons, which is the guarantee the security team asked for. A is wrong because prompt instructions are probabilistic; the demo already showed instructions being overridden by helpfulness. B is wrong because it depends on every developer remembering a manual step rather than enforcing the constraint in the skill itself. D is wrong because <code>context: fork</code> isolates verbose output from the main conversation; it does not remove the ability to write files.</p>
+</details>
+<div class="qhead"><h3>Q d3-02-q08</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>A <code>/deps-report</code> skill crawls lockfiles, reads dozens of manifests, and greps usage sites before producing a one-page summary. Developers complain that after running it, the main conversation is so flooded with file dumps and search output that Claude loses track of the task they were working on. What configuration change fixes this?
+- A) Add "summarize your findings concisely" instructions to the skill's markdown body
+- B) Tell developers to run <code>/compact</code> immediately after the skill finishes
+- C) Move the skill's instructions into CLAUDE.md so they are loaded once at session start
+- D) Set <code>context: fork</code> in the skill's SKILL.md frontmatter</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> <code>context: fork</code> is the structural fix — the messy reads and greps happen in a background context and only the final report enters the main conversation, so the primary context is never polluted. A is wrong because the final summary was already concise; the problem is the intermediate exploration output, which instructions do not remove from context. B is wrong because compacting after the fact recovers space but has already degraded the session and adds a manual step. C is wrong because where the instructions load has nothing to do with where the skill's runtime output lands.</p>
+</details>
+<div class="qhead"><h3>Q d3-02-q09</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A team's <code>/migrate-schema</code> skill needs a target database name and a migration direction, but developers keep invoking it bare, forcing a round of clarifying questions before any work starts. Which frontmatter option addresses this directly?
+- A) <code>context: fork</code>, so the clarification happens outside the main conversation
+- B) <code>argument-hint</code>, which documents the expected parameters and prompts for missing ones
+- C) <code>allowed-tools</code>, restricting the skill until arguments are supplied
+- D) A CLAUDE.md rule stating the default database and direction</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> <code>argument-hint</code> exists precisely for this — it documents what the skill expects and prompts the developer for required arguments they forgot to supply. A is wrong because forking the context changes where output goes, not whether arguments arrive. C is wrong because <code>allowed-tools</code> governs which tools the skill may use, not its invocation parameters. D is wrong because silently assuming a default database for schema migrations papers over missing input on a destructive operation rather than eliciting it.</p>
+</details>
+<div class="qhead"><h3>Q d3-02-q10</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>A team's CLAUDE.md contains a 300-line procedure for their quarterly license-compliance sweep. It is executed four times a year, yet every session all year pays its token cost, and developers say unrelated sessions have started referencing license rules. What is the right restructuring?
+- A) Move the procedure into a skill under <code>.claude/skills/</code>
+- B) Keep it in CLAUDE.md but compress the wording to reduce its token footprint
+- C) Move it to a <code>.claude/rules/</code> file with a <code>paths</code> glob so it loads conditionally
+- D) Move it to the team lead's <code>~/.claude/commands/</code> since only they run the sweep</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> A</p>
+<p><strong>Explanation:</strong> The decision rule is CLAUDE.md for always-loaded universal standards, skills for occasional workflows — a quarterly procedure is the textbook on-demand case. B is wrong because compressing a rarely-relevant procedure still charges every session for content that almost never applies. C is wrong because path rules key on file types being edited, and a compliance sweep is a workflow, not a file-type convention. D is wrong because burying a team procedure in one person's home directory makes it invisible to the team and lost when they leave.</p>
+</details>
+<hr />
+<h2>d3-03 — Path-Specific Rules</h2>
+<p><em>Task statement: "3.3 Apply path-specific rules for conditional convention loading"</em></p>
+<h2>Lesson</h2>
+<p>Path-specific rules solve a problem the CLAUDE.md hierarchy cannot: applying a convention to a <em>kind of file</em> rather than a <em>location</em>. A rule file in <code>.claude/rules/</code> can carry a YAML frontmatter <code>paths</code> field containing glob patterns, and Claude Code loads that file only when it is editing files that match. Testing conventions activate only while touching test files; React component standards activate only for component files; database rules only for database code. The rest of the time, none of that content occupies context.</p>
+<p>This conditional loading has two payoffs the exam cares about. The first is context economy: conventions that always load — whether in a monolithic CLAUDE.md or scattered directory files — spend tokens on rules that are irrelevant to the current edit, and irrelevant context degrades focus. Path-scoped rules load exactly when they apply and stay out of the way otherwise.</p>
+<p>The second payoff is the decisive one in scenario questions: glob patterns work when file types are spread across directories. Directory-level CLAUDE.md files scope rules to a folder, which is fine when a codebase keeps all its tests in one place. But real projects put test files alongside the code they test, across dozens of directories. A per-directory approach would mean duplicating the same rules file everywhere. A single <code>.claude/rules/</code> file with a pattern like <code>**/*.test.py</code> in its <code>paths</code> frontmatter covers every test file in the repository, wherever it lives.</p>
+<p>The canonical exam scenario gives a team distinct conventions for React components, API handlers, and database models, with test files spread throughout the codebase, and asks how to apply each set of conventions to the right files. The graded answer is rule files in <code>.claude/rules/</code> with YAML frontmatter glob patterns — explicitly beating per-directory CLAUDE.md files. When you see conventions keyed to file type rather than file location, that is the signal.</p>
+<p>Remember the three-way decision rule: CLAUDE.md for universal always-loaded standards, skills for on-demand workflows, and path-specific rules for conventions scattered across the codebase.</p>
+<h2>Key facts</h2>
+<ul>
+<li><code>.claude/rules/</code> files support YAML frontmatter <code>paths</code> fields containing glob patterns that control when the rule file activates.</li>
+<li>Path-scoped rules load only when Claude edits files matching the glob, reducing irrelevant context in every other session.</li>
+<li>Glob-pattern rules beat directory-level CLAUDE.md files when file types are spread across directories — e.g., test files living alongside code throughout the repo.</li>
+<li>A single rule file with a pattern like <code>**/*.test.py</code> covers matching files everywhere, with no per-directory duplication.</li>
+<li>Canonical scenario: distinct conventions for React components, API handlers, and DB models with tests spread throughout → rule files with frontmatter glob patterns.</li>
+<li>Conditional loading saves tokens and prevents cross-contamination, such as styling conventions being applied to database scripts.</li>
+<li>Decision rule: CLAUDE.md = universal standards, skills = on-demand workflows, path rules = file-type conventions scattered across the codebase.</li>
+</ul>
+<h2>Exam traps</h2>
+<ul>
+<li>Choosing per-directory CLAUDE.md files for conventions keyed to file type — when tests or components are spread across many directories, that means duplication; glob-based path rules are the graded answer.</li>
+<li>Dumping all file-type conventions into the root CLAUDE.md so they load on every session — path rules exist precisely to avoid this always-loaded cost.</li>
+<li>Confusing scoping mechanisms: directory-level CLAUDE.md scopes by location, <code>paths</code> frontmatter scopes by pattern; questions hinge on which dimension the scenario describes.</li>
+</ul>
+<h3>Practice Questions — Path-Specific Rules</h3>
+<div class="qhead"><h3>Q d3-03-q11</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A product team maintains distinct conventions for React components, API handlers, and database models. Test files sit alongside the code they cover in nearly every directory of the repository. How should the team wire up these conventions so each applies only to the right files?
+- A) Place a directory-level CLAUDE.md in each folder describing that folder's conventions
+- B) Put all four convention sets in the root CLAUDE.md so nothing is ever missed
+- C) Create one skill per convention set for developers to invoke as needed
+- D) Create rule files in <code>.claude/rules/</code>, each with YAML frontmatter glob patterns matching its file type</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> Conventions here are keyed to file type, not location — glob-pattern <code>paths</code> frontmatter loads each rule file exactly when a matching file is edited, and one test rule covers colocated tests everywhere. A is wrong because tests living in nearly every directory would force the same CLAUDE.md to be duplicated dozens of times. B is wrong because always loading all four sets wastes tokens and invites conventions bleeding into the wrong file types. C is wrong because conventions must apply automatically during edits, not wait for a developer to remember an invocation.</p>
+</details>
+<div class="qhead"><h3>Q d3-03-q12</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>A developer is writing a rule file in <code>.claude/rules/</code> that should activate only when Claude Code is editing Terraform files, and stay out of context the rest of the time. What mechanism controls this conditional activation?
+- A) An <code>allowed-tools</code> entry in the rule file restricting it to Terraform operations
+- B) An <code>@import</code> statement in CLAUDE.md wrapped in a conditional expression
+- C) A <code>paths</code> field in the rule file's YAML frontmatter containing glob patterns like <code>**/*.tf</code>
+- D) Placing the rule file inside the infrastructure directory so proximity scopes it</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> Rule files support a frontmatter <code>paths</code> field of glob patterns, and the file loads only when edited files match — that is the conditional-loading mechanism. A is wrong because <code>allowed-tools</code> is skill frontmatter governing tool access, not rule activation. B is wrong because <code>@import</code> includes files unconditionally; there is no conditional expression syntax around it. D is wrong because rule files belong in <code>.claude/rules/</code> and scope by pattern — moving the file into a code directory confuses pattern scoping with location scoping.</p>
+</details>
+<div class="qhead"><h3>Q d3-03-q13</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>Two engineers are debating configuration scoping. One claims a directory-level CLAUDE.md and a <code>.claude/rules/</code> file with <code>paths</code> frontmatter are interchangeable — both just "limit where conventions apply" — so the team should pick whichever feels tidier. What is the actual distinction that decides which mechanism fits a given convention?
+- A) Rule files are evaluated before the session starts, so they load faster than directory files
+- B) Directory CLAUDE.md files stay on one developer's machine, while rule files are committed and shared with the whole team
+- C) A rule file may carry only a single glob pattern, so any convention spanning several file types requires a directory CLAUDE.md instead
+- D) A directory CLAUDE.md scopes by location — its folder — while <code>paths</code> globs scope by file pattern wherever matching files live</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> The two mechanisms scope on different dimensions: a directory-level CLAUDE.md covers everything under its folder, while frontmatter <code>paths</code> globs activate a rule for matching file types anywhere in the repository — so globs win when a file type is spread across directories, and a directory file fits when conventions are genuinely location-bound. A is wrong because no pre-session glob evaluation exists; load speed is an invented differentiator. B is wrong because both mechanisms live in the repository and travel through version control — neither is user-scoped. C is wrong because the <code>paths</code> field holds a list of glob patterns; a one-glob limit is a made-up restriction.</p>
+</details>
+<div class="qhead"><h3>Q d3-03-q14</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>Developers notice Claude Code applying the team's React styling conventions — component naming, CSS module patterns — while editing SQL migration scripts, occasionally producing bizarre suggestions. All conventions currently live in one always-loaded file. What is the graded fix?
+- A) Add "these rules apply only to React files" preambles to each convention section
+- B) Split the conventions into <code>.claude/rules/</code> files scoped by frontmatter glob patterns
+- C) Move frontend and database code into separate repositories with separate CLAUDE.md files
+- D) Have developers enter plan mode before editing migrations so conventions are reviewed first</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> Cross-contamination is the known failure of always-loaded conventions; path-scoped rules make styling rules simply absent while editing SQL, which no amount of instruction weighting matches. A is wrong because the irrelevant content still occupies context and prose disclaimers are followed only probabilistically. C is wrong because splitting repositories is a massive structural cost for a problem conditional loading solves in-place. D is wrong because plan mode governs when edits happen, not which conventions load into context.</p>
+</details>
+<div class="qhead"><h3>Q d3-03-q15</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>In a monorepo, the <code>packages/mobile/</code> package has conventions that apply to everything inside that one folder, while <code>*.test.ts</code> files scattered across all packages share a separate set of testing conventions. Which combination scopes both correctly?
+- A) Two <code>.claude/skills/</code> entries, one per convention set, invoked when relevant
+- B) Directory-level CLAUDE.md files copied into every package, each containing both the mobile and testing convention sets
+- C) A CLAUDE.md inside <code>packages/mobile/</code> plus a <code>.claude/rules/</code> file with a <code>**/*.test.ts</code> glob
+- D) Both sets in the root CLAUDE.md, since the root reaches every file anyway</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> The two convention sets scope on different dimensions — location and file type — so each gets the matching mechanism: a directory CLAUDE.md scopes by folder, a <code>paths</code> glob scopes by pattern. A is wrong because standing conventions should load automatically, not wait to be invoked as workflows. B is wrong because copying mobile conventions into non-mobile packages misapplies them and duplicates the test rules everywhere. D is wrong because always loading both sets spends tokens on rules irrelevant to most edits and invites cross-contamination.</p>
+</details>
+<hr />
+<h2>d3-04 — Plan Mode vs Direct Execution</h2>
+<p><em>Task statement: "3.4 Determine when to use plan mode vs direct execution"</em></p>
+<h2>Lesson</h2>
+<p>Claude Code can either start changing files immediately or enter plan mode, where it explores the codebase, maps dependencies, and presents a design without modifying anything until you approve. The exam tests whether you can match the mode to the task — and the signals are stated right in the scenario.</p>
+<p>Plan mode is for complex work: large-scale changes spanning many files, tasks with multiple valid approaches, and anything with architectural implications such as service-boundary decisions. The value is safe exploration — Claude can read widely, understand how pieces connect, and commit to a design before a single edit lands. The canonical scenario is restructuring a monolith into microservices across dozens of files: the graded answer is to enter plan mode to explore, understand dependencies, and design before making changes.</p>
+<p>Direct execution is for simple, well-scoped changes — the official example is adding a single validation check. A one-file fix with a clear stack trace and minimal blast radius gains nothing from a planning phase; over-planning trivial work is its own mistake.</p>
+<p>During plan-mode investigation, discovery is noisy: greps, file reads, and dead ends produce verbose output. The Explore sub-agent exists to isolate that noise — the discovery work runs in a separate context and only concise summaries return, preserving the main context for the architectural decisions the plan actually depends on. When a scenario complains that exploration output is drowning the session, the Explore sub-agent is the mechanism to name.</p>
+<p>The modes also combine. A common workflow uses plan mode to investigate and produce an approved design, then direct execution to implement it. That is different from the trap answer "start executing and switch to plan mode if things get complicated": when the requirements already state the complexity — dozens of files, cross-service impacts, competing approaches — the complexity is not hypothetical, and starting outside plan mode is simply the wrong call. Read the scenario for stated scale and ambiguity; they decide the mode before you type anything.</p>
+<h2>Key facts</h2>
+<ul>
+<li>Plan mode targets complex tasks: large-scale changes, multiple valid approaches, and architectural decisions.</li>
+<li>Direct execution suits simple, well-scoped changes — the official example is adding a single validation check.</li>
+<li>Plan mode enables safe codebase exploration and design before committing to any changes.</li>
+<li>The Explore sub-agent isolates verbose discovery output during investigation, returning only concise summaries to the main context.</li>
+<li>Canonical scenario: monolith-to-microservices restructuring touching dozens of files → enter plan mode to explore, map dependencies, and design first.</li>
+<li>The modes combine: plan mode for investigation and design approval, then direct execution for implementation.</li>
+<li>Selection signals live in the scenario text: stated file counts, architectural scope, and ambiguity all point to plan mode; a clear, contained fix points to direct execution.</li>
+</ul>
+<h2>Exam traps</h2>
+<ul>
+<li>"Start with direct execution and switch to plan mode if it gets hard" is wrong when the scenario already states the complexity — dozens of files or service boundaries mean plan mode from the start.</li>
+<li>Over-planning in the other direction: forcing plan mode onto a trivial single-file fix wastes effort; well-scoped changes execute directly.</li>
+<li>Letting verbose exploration flood the main session instead of delegating discovery to the Explore sub-agent.</li>
+<li>Treating plan mode and direct execution as mutually exclusive for a whole task — the graded pattern often plans the investigation, then implements directly after approval.</li>
+</ul>
+<h3>Practice Questions — Plan Mode vs Direct Execution</h3>
+<div class="qhead"><h3>Q d3-04-q16</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>An architect asks Claude Code to break a monolithic order-processing service into three microservices. The work spans dozens of files, the service boundaries are debatable, and hidden coupling through shared database tables is suspected. How should the session begin?
+- A) Direct execution, extracting one service at a time and fixing coupling as it surfaces
+- B) Direct execution first, switching into plan mode if the work turns out to be complicated
+- C) Spawning parallel sub-agents immediately, one per candidate microservice
+- D) Plan mode, mapping dependencies before presenting a design for approval</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> Every stated signal — dozens of files, debatable boundaries, suspected hidden coupling — is a plan-mode signal: explore safely, understand dependencies, and commit to a design before edits land. A is wrong because editing before mapping the coupling is how shared-table surprises break extracted services midway. B is wrong because the complexity is already stated in the scenario, not hypothetical — waiting to discover it is the classic trap. C is wrong because parallelizing implementation before service boundaries are even decided multiplies rework rather than reducing it.</p>
+</details>
+<div class="qhead"><h3>Q d3-04-q17</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>A stack trace pinpoints a crash to a missing null check on one parameter of one function. The fix is a single guard clause with an early return, and the developer wants it done between meetings. A teammate insists all changes should start in plan mode "as a best practice." Who is right, and why?
+- A) The teammate — planning first is always safer regardless of task size
+- B) The developer — a well-scoped single-file fix should be executed directly
+- C) Neither — the Explore sub-agent should first survey the codebase for similar missing checks
+- D) The teammate — but a lightweight written design doc can substitute for plan mode</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> Adding a single validation check is the official example of a direct-execution task; the blast radius is minimal, the diagnosis is already in hand, and over-planning trivial work is its own mistake. A is wrong because forcing plan mode onto contained fixes wastes effort — mode selection follows stated scale, not blanket policy. C is wrong because a codebase-wide survey expands a two-line fix into an open-ended project nobody asked for. D is wrong because a design document for a guard clause is over-planning under a different name.</p>
+</details>
+<div class="qhead"><h3>Q d3-04-q18</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>While investigating a payment-flow redesign in plan mode, Claude runs waves of greps and reads dozens of files, and the developer notices the session is now dominated by raw search output and dead-end file dumps — the architectural discussion is getting crowded out. What is the right mechanism to fix this?
+- A) Delegate the discovery work to the Explore sub-agent
+- B) Run <code>/compact</code> after each wave of searches to reclaim context space
+- C) Abandon plan mode and start implementing, since exploration is clearly too expensive
+- D) Restart the session and paste in only the files known to matter</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> A</p>
+<p><strong>Explanation:</strong> The Explore sub-agent exists for exactly this — noisy discovery runs in an isolated context and the main session receives only distilled findings, preserving room for the architectural decisions. B is wrong because repeatedly compacting mid-investigation risks losing nuance and treats the flood after it arrives instead of preventing it. C is wrong because the redesign still needs the investigation; skipping it trades context pressure for uninformed edits. D is wrong because "files known to matter" is precisely what the investigation is supposed to determine.</p>
+</details>
+<div class="qhead"><h3>Q d3-04-q19</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A team used plan mode to investigate a cross-cutting logging overhaul, and the resulting design was reviewed and approved. One engineer argues the implementation must also happen in plan mode "to stay consistent"; another says plan mode was wasted since they will execute directly anyway. What is the graded workflow?
+- A) Remain in plan mode through implementation so every edit gets pre-approval
+- B) The second engineer is right — the investigation should have been direct execution from the start
+- C) Use plan mode for investigation and design approval, then switch to direct execution to implement the approved plan
+- D) Re-enter plan mode before each file is modified to re-validate the design</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> The modes combine: plan mode buys safe exploration and an approved design, and direct execution then implements it — they are phases of one workflow, not rivals. A is wrong because plan mode's purpose is deciding what to change; once the design is approved, gating every edit adds friction without new information. B is wrong because a cross-cutting overhaul with review-worthy design decisions is exactly what plan mode is for. D is wrong because re-planning per file discards the approved design's value and turns implementation into ceremony.</p>
+</details>
+<div class="qhead"><h3>Q d3-04-q20</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>Four tasks land in a team's queue. Based on the signals stated in each, which one most clearly warrants starting in plan mode?
+- A) Correct a misspelled word in a user-facing error message flagged during this morning's localization review
+- B) Add a bounds check to the single function named in yesterday's crash report stack trace
+- C) Rename a poorly named local variable inside a single utility function to something more descriptive
+- D) Migrate auth from server-side sessions to JWTs across middleware, API routes, and two services</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> The migration carries every plan-mode signal — architectural implications, many files, cross-service impact, and multiple valid approaches to token handling — so exploration and an approved design come first. A is wrong because a copy fix is the definition of a contained direct-execution change. B is wrong because a diagnosed one-function guard is the official style of example for direct execution. C is wrong because a local rename has effectively zero blast radius and gains nothing from a planning phase.</p>
+</details>
+<hr />
+<h2>d3-05 — Iterative Refinement</h2>
+<p><em>Task statement: "3.5 Apply iterative refinement techniques for progressive improvement"</em></p>
+<h2>Lesson</h2>
+<p>When Claude's first output is not what you wanted, how you iterate determines how fast it converges. This task statement covers four refinement techniques, and the exam tests picking the right one for the failure described.</p>
+<p>The first is showing rather than describing. Concrete input/output examples are the most effective way to communicate an expected transformation — two or three worked pairs beat paragraphs of prose describing the same requirement. Long descriptions of formatting rules get interpreted differently on each run; an example pair pins the pattern down, and the model generalizes from it rather than copying it.</p>
+<p>The second is test-driven iteration. Write the test suite first — covering expected behavior, edge cases, and performance requirements — before any implementation exists. Then iterate by running the tests and sharing the specific failures with Claude. A concrete failing assertion is far more actionable feedback than "it doesn't work," and each cycle narrows the gap measurably.</p>
+<p>The third is the interview pattern: instead of writing a specification and hoping it is complete, instruct Claude to interview you — asking questions about the task before building. This flips the dynamic and surfaces design considerations you had not thought to specify, such as cache invalidation behavior or rare edge cases, before code is generated rather than after it breaks.</p>
+<p>The fourth is a batching decision: when you have several issues to report, do they go in one message or several? The rule follows from whether the issues interact. Multiple interacting issues — where fixing one affects another — belong in a single detailed message so Claude can resolve them holistically instead of whack-a-mole fixes that regress each other. Independent issues can be addressed sequentially.</p>
+<p>Scenario questions typically describe a struggling iteration loop — vague prose specs producing inconsistent output, repeated "still broken" feedback, fixes that keep breaking each other — and ask for the technique that repairs it: examples, tests-first, the interview, or batched feedback respectively.</p>
+<h2>Key facts</h2>
+<ul>
+<li>Concrete input/output examples are the most effective way to communicate expected transformations — provide 2–3 worked pairs rather than prose descriptions.</li>
+<li>Test-driven iteration: write the test suite first, then iterate by sharing specific test failures with Claude.</li>
+<li>Tests written before implementation should cover expected behavior, edge cases, and performance requirements.</li>
+<li>The interview pattern has Claude ask you questions to surface design considerations before building.</li>
+<li>Multiple interacting issues (fixing one affects another) belong in a single detailed message for a holistic fix.</li>
+<li>Fully independent issues can be handled sequentially in separate iterations.</li>
+<li>Feedback should be specific: concrete test cases with example input and expected output, not general complaints.</li>
+</ul>
+<h2>Exam traps</h2>
+<ul>
+<li>Responding to inconsistent output by writing longer, more detailed prose instructions — the graded answer is adding concrete input/output example pairs instead.</li>
+<li>Feeding interacting bugs to Claude one at a time, so each fix regresses another — interacting issues go in one combined message.</li>
+<li>Writing the implementation first and bolting tests on afterward when the scenario calls for test-driven iteration — the tests come first, and their failures drive the loop.</li>
+<li>Vague iteration feedback ("still wrong, try again") offered as an answer choice — specific failures and expected outputs are what make refinement converge.</li>
+</ul>
+<h3>Practice Questions — Iterative Refinement</h3>
+<div class="qhead"><h3>Q d3-05-q21</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A developer needs Claude Code to convert legacy log lines into a structured event format. She has written three paragraphs describing the field mappings, yet each generation run interprets the rules slightly differently — timestamps formatted one way on Monday, another on Tuesday. What change most reliably fixes the inconsistency?
+- A) Expand the prose into a longer, more precise specification covering every field mapping and timestamp variant individually
+- B) Repeat the formatting rules in CLAUDE.md so they load on every session
+- C) Replace most of the prose with a few concrete input/output example pairs of real log lines
+- D) Ask Claude to interview her about the requirements before converting anything</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> Worked example pairs are the most effective way to communicate an expected transformation — an example pins the pattern down where prose gets reinterpreted on every run. A is wrong because longer descriptions of formatting rules are exactly the input that keeps drifting; more prose amplifies the failure mode. B is wrong because relocating ambiguous prose changes where it loads, not how it is interpreted. D is wrong because the interview surfaces unknown requirements — here the requirement is known and merely being communicated poorly.</p>
+</details>
+<div class="qhead"><h3>Q d3-05-q22</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>A developer has spent an hour in a loop: Claude produces a rate limiter, the developer replies "still not working right," Claude adjusts something, and the cycle repeats without converging. What restructuring of the iteration gives the fastest convergence?
+- A) Write a test suite first, then iterate by sharing the specific failing assertions each cycle
+- B) Start a fresh session for each attempt so earlier failed reasoning stops contaminating the context
+- C) Collect every complaint from the hour into one comprehensive message describing all the ways it is wrong
+- D) Switch to plan mode so the limiter design is approved before another implementation attempt</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> A</p>
+<p><strong>Explanation:</strong> "Still not working right" is unactionable; test-driven iteration turns each cycle into a concrete failing assertion Claude can target, and the failure count measurably narrows the gap. B is wrong because a fresh session with the same vague feedback reproduces the same loop from scratch. C is wrong because a batch of general complaints is still general — batching helps interacting issues, not vague ones. D is wrong because the problem stated is feedback quality during iteration, not a missing design phase.</p>
+</details>
+<div class="qhead"><h3>Q d3-05-q23</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>Every time Claude finishes generating a caching layer, the developer realizes something he never specified — first invalidation timing, then behavior under concurrent writes, then memory ceilings — and each omission costs a rebuild. Which technique attacks this failure mode directly?
+- A) Write a much longer up-front specification attempting to cover every contingency
+- B) Instruct Claude to interview him about the task before building anything
+- C) Provide input/output example pairs demonstrating correct cache behavior
+- D) Write the test suite first and let its failures drive the implementation</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> The recurring failure is unstated requirements discovered after the build; the interview pattern flips the dynamic so Claude surfaces those design considerations — exactly things like cache invalidation — before code exists. A is wrong because the developer has already proven he cannot enumerate the contingencies alone; hoping a longer spec is complete repeats the failure. C is wrong because examples communicate a known transformation, and here the requirements themselves are unknown. D is wrong because tests can only encode requirements someone has already thought of — the gap is upstream of testing.</p>
+</details>
+<div class="qhead"><h3>Q d3-05-q24</h3></div>
+<p><em>Scenario: Code Generation with Claude Code</em></p>
+<p><strong>Stem:</strong>A developer is iterating on a report generator with three open bugs: the pagination fix changes how rows are grouped, the grouping logic drives the subtotal math, and the subtotals feed the page-break positions. Twice already, fixing one bug has silently regressed another. How should the next round of feedback be delivered?
+- A) One bug per message, ordered by severity, verifying each fix before reporting the next
+- B) Each bug in its own fresh session so the fixes cannot interfere
+- C) Describe the three bugs briefly and let Claude choose which to address first
+- D) One detailed message covering all three bugs and how they interact, asking for a holistic fix</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> These issues interact — each fix perturbs the others — so they belong in a single detailed message that lets Claude resolve the pagination-grouping-subtotal system holistically instead of playing whack-a-mole. A is wrong because sequential fixes to coupled behavior are precisely what has been causing the regressions. B is wrong because separate sessions maximize isolation when the bugs need to be reasoned about together. C is wrong because ordering is not the problem; any one-at-a-time treatment of interacting issues reproduces the regression cycle.</p>
+</details>
+<div class="qhead"><h3>Q d3-05-q25</h3></div>
+<p><em>Scenario: Developer Productivity with Claude</em></p>
+<p><strong>Stem:</strong>After reviewing generated code, a developer has five findings: a query-batching change and a cache-key change that clearly affect each other, plus three unrelated cosmetic issues (a typo, an unused import, a misnamed constant). What is the most effective way to feed these back?
+- A) Send all five findings in a single exhaustive message with no indication of which issues are related, and ask for one combined fix
+- B) All five one at a time, smallest first, to keep each diff reviewable
+- C) The two interacting findings together in one detailed message; the cosmetic issues sequentially afterward
+- D) A fresh session per finding to guarantee clean context for each fix</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> The batching rule follows the interaction structure: coupled issues go together so the fix is holistic, while fully independent issues can safely be handled sequentially. A is wrong because dumping independent trivia into the same undifferentiated message as the coupled changes dilutes the holistic reasoning the interacting pair requires — batching follows interaction structure, and hiding which findings are related invites a scattered fix that regresses the coupled pair. B is wrong because splitting the two interacting changes is the whack-a-mole pattern where each fix regresses the other. D is wrong because five sessions add heavy overhead and still separate the two findings that must be reasoned about jointly.</p>
+</details>
+<hr />
+<h2>d3-06 — CI/CD Integration</h2>
+<p><em>Task statement: "3.6 Integrate Claude Code into CI/CD pipelines"</em></p>
+<h2>Lesson</h2>
+<p>Claude Code runs interactively by default: it prompts for input and confirmations at the terminal. In a CI/CD pipeline there is no human at the keyboard, so an interactive invocation waits for input that never comes and the job hangs indefinitely. The fix — and the single most-tested fact in this statement — is the <code>-p</code> (or <code>--print</code>) flag, which runs Claude Code non-interactively: process the prompt, print the result, exit. When a scenario says "the CI job hangs," the answer is <code>claude -p "..."</code>.</p>
+<p>A pipeline also cannot parse free-form prose. Pair <code>-p</code> with <code>--output-format json</code>, and add the <code>--json-schema</code> flag to enforce a structure on the output, so the run produces machine-parseable findings the pipeline can act on — posting structured review comments on a PR, for instance, or failing the build on specific named categories.</p>
+<p>Automated runs still need project context, and CLAUDE.md is the mechanism: a committed project-level CLAUDE.md is read by the headless run just as in an interactive session, carrying your standards into CI. Documenting testing standards there measurably improves generated tests, and providing existing test files in context keeps test generation from duplicating what already exists.</p>
+<p>The remaining concept is session context isolation for review. A Claude session that just generated code retains the reasoning that produced it, which biases it toward validating its own work — it is grading its own homework and will miss flaws a fresh reader would catch. Automated review should therefore run in a fresh, independent instance with no memory of writing the code. Related: when a review re-runs after new commits, include the prior findings in context so the run reports only new issues instead of repeating resolved ones.</p>
+<p>Finally, know what does not exist. Answer choices offering a <code>CLAUDE_HEADLESS</code> environment variable, a <code>--batch</code> flag, or stdin redirection as the headless mechanism are inventions — spotting a made-up flag eliminates the option instantly.</p>
+<h2>Key facts</h2>
+<ul>
+<li>The <code>-p</code> (or <code>--print</code>) flag runs Claude Code in non-interactive mode for automated pipelines; without it, CI jobs hang waiting for terminal input.</li>
+<li><code>--output-format json</code> combined with the <code>--json-schema</code> flag enforces structured, machine-parseable output — e.g., structured findings posted as PR comments.</li>
+<li>CLAUDE.md is the mechanism for providing project context to CI runs; documenting testing standards there improves test generation quality.</li>
+<li>Session context isolation: the session that generated code is less effective at reviewing its own changes, because it retains the reasoning that produced them.</li>
+<li>Automated code review should run in a fresh, independent Claude instance, separate from the session that wrote the code.</li>
+<li>When re-running reviews after new commits, include prior review findings in context so only new issues are reported.</li>
+<li>Provide existing test files in context so generated tests do not duplicate coverage that already exists.</li>
+</ul>
+<h2>Exam traps</h2>
+<ul>
+<li>Invented mechanisms: a "headless" environment variable, a <code>--batch</code> flag, or stdin redirection offered instead of <code>-p</code>/<code>--print</code> — those features do not exist; eliminate them on sight.</li>
+<li>Letting the same session that wrote the code review it — self-review bias means it validates its own reasoning; the graded answer is a fresh independent instance.</li>
+<li>Parsing Claude's prose output in the pipeline instead of enforcing structure with <code>--output-format json</code> and <code>--json-schema</code>.</li>
+<li>Re-running reviews from scratch after each commit without prior findings in context, flooding the PR with duplicate reports of already-addressed issues.</li>
+</ul>
+<h3>Practice Questions — CI/CD Integration</h3>
+<div class="qhead"><h3>Q d3-06-q26</h3></div>
+<p><em>Scenario: Claude Code for Continuous Integration</em></p>
+<p><strong>Stem:</strong>A team adds a Claude Code review step to their merge pipeline. In local terminals the same invocation works perfectly, but in CI the job sits idle until the 60-minute runner timeout kills it, producing no output at all. What is the fix?
+- A) Export a headless environment variable in the job so Claude detects the CI context
+- B) Invoke it as <code>claude -p "&lt;review prompt&gt;"</code> so it runs non-interactively: process, print, exit
+- C) Redirect a file of pre-written confirmations into the process via stdin
+- D) Add the <code>--batch</code> flag so the run executes without prompting</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> Claude Code is interactive by default and a CI runner has no keyboard, so it hangs awaiting input; the <code>-p</code>/<code>--print</code> flag is the non-interactive mode built for pipelines. A is wrong because no headless environment variable exists — it is an invented mechanism. C is wrong because stdin redirection is not the supported headless path and cannot anticipate an interactive session's prompts. D is wrong because there is no <code>--batch</code> flag; spotting the made-up option eliminates it.</p>
+</details>
+<div class="qhead"><h3>Q d3-06-q27</h3></div>
+<p><em>Scenario: Claude Code for Continuous Integration</em></p>
+<p><strong>Stem:</strong>A pipeline runs Claude Code review and must do two things programmatically: post each finding as a PR comment with file, line, and severity, and fail the build only when a finding's category is "security." The current prose output defeats both. What should the invocation add?
+- A) A parsing script with regular expressions tuned to Claude's typical prose layout
+- B) A prompt instruction: "Respond only with a JSON array of findings, no other text"
+- C) A second Claude call that reads the prose and re-emits it as JSON
+- D) <code>--output-format json</code> plus <code>--json-schema</code> to enforce a findings structure</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> D</p>
+<p><strong>Explanation:</strong> The supported mechanism for machine-parseable CI output is <code>--output-format json</code> plus <code>--json-schema</code> to enforce the structure, letting the pipeline post comments and gate on the severity field reliably. A is wrong because regex over free prose breaks the first time phrasing shifts — the pipeline cannot parse prose dependably. B is wrong because a prompt request for JSON is probabilistic; one chatty preamble breaks the build step. C is wrong because a second model call adds cost and another unreliable prose-to-structure hop when a flag does it deterministically.</p>
+</details>
+<div class="qhead"><h3>Q d3-06-q28</h3></div>
+<p><em>Scenario: Claude Code for Continuous Integration</em></p>
+<p><strong>Stem:</strong>A pipeline stage has Claude Code generate a feature implementation and then, in the same session, immediately review its own diff. Reviews come back glowing, yet human reviewers keep finding real defects the automated pass approved. What is the structural cause and fix?
+- A) The session is biased toward validating its own code; review in a fresh, independent instance
+- B) The review prompt is too polite; instruct the same session to adopt a hostile senior-reviewer persona
+- C) The diff lacks context; re-send the full file contents to the same session before it reviews
+- D) The review runs too soon; add a delay stage between generation and review</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> A</p>
+<p><strong>Explanation:</strong> This is self-review bias — a session that just wrote the code is grading its own homework and defends its own reasoning; context isolation via a fresh independent instance is the graded fix. B is wrong because persona instructions do not remove the underlying reasoning that biases the judgment. C is wrong because the session already has maximal context — that is the problem, not the deficiency. D is wrong because elapsed pipeline time changes nothing about what remains in the session's context.</p>
+</details>
+<div class="qhead"><h3>Q d3-06-q29</h3></div>
+<p><em>Scenario: Claude Code for Continuous Integration</em></p>
+<p><strong>Stem:</strong>An automated reviewer runs on every push to a PR. Developers complain that after they fix the flagged issues and push, the next run re-posts the same findings alongside any new ones, and PRs now carry three copies of every resolved comment. What should the re-run include?
+- A) Nothing extra — each run should be a completely clean-slate review for maximum independence
+- B) A post-processing script that string-matches new comments against old ones and drops duplicates
+- C) The prior review's findings in the run's context, so Claude reports only issues not already raised
+- D) Only the lines changed in the newest commit, ignoring the rest of the diff</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> C</p>
+<p><strong>Explanation:</strong> The graded pattern for re-reviews is to include prior findings in context so the run reports only new issues instead of repeating resolved ones. A is wrong because independence matters relative to the code-writing session, not relative to earlier review findings — clean-slate re-runs are the cause of the flood. B works superficially but string-matching rephrased findings is brittle and treats the symptom downstream of the fix. D is wrong because narrowing to the last commit misses issues introduced by the interaction of the new commit with earlier changes.</p>
+</details>
+<div class="qhead"><h3>Q d3-06-q30</h3></div>
+<p><em>Scenario: Claude Code for Continuous Integration</em></p>
+<p><strong>Stem:</strong>A CI stage generates unit tests for changed modules, but the output ignores the team's fixture and naming standards and keeps re-testing paths the existing suite already covers. The team wants better tests without hand-tuning the pipeline prompt before every run. What is the durable fix?
+- A) Expand the <code>-p</code> prompt in the pipeline YAML to restate the testing standards on each invocation
+- B) Document the standards in the committed CLAUDE.md and provide the existing test files in context
+- C) Set a headless environment variable that points Claude at the team's testing guide
+- D) Have a developer run the generation interactively each release so standards can be enforced by review</p>
+<details>
+<summary>Show answer</summary>
+<p><strong>Answer:</strong> B</p>
+<p><strong>Explanation:</strong> A committed CLAUDE.md carries project standards into headless runs automatically, and supplying existing tests in context is the stated remedy for duplicated coverage — both fixes live in the repo, not the prompt. A works today but embeds a second, drifting copy of the standards in pipeline YAML instead of the shared file every session already reads. C is wrong because no such environment variable exists — an invented mechanism. D is wrong because reintroducing an interactive human step abandons the automation the CI stage exists to provide.</p>
+</details>
+<hr />
+</main>
+</body>
+</html>

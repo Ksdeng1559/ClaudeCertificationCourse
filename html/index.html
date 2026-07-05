@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Home — CCA-F Course</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#161923; --border:#262b3a; --text:#e6e8ee; --muted:#9aa1b2;
+  --accent:#7c9cff; --accent2:#5fd3a3; --code-bg:#1d2130;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+nav{width:270px;flex:none;background:var(--panel);border-right:1px solid var(--border);padding:24px 16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav h1{font-size:15px;color:var(--accent);margin:0 0 4px}
+nav .sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+nav a{display:block;padding:8px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:14px;margin-bottom:2px}
+nav a:hover{background:var(--code-bg)}
+nav a.active{background:var(--accent);color:#0f1115;font-weight:600}
+nav .weight{color:var(--muted);font-size:12px;float:right}
+main{flex:1;padding:40px 48px;max-width:880px}
+h1{font-size:28px;border-bottom:1px solid var(--border);padding-bottom:12px}
+h2{font-size:22px;color:var(--accent);margin-top:48px;border-top:1px solid var(--border);padding-top:32px}
+h3{font-size:17px;color:var(--accent2);margin-top:28px}
+h3.q{background:var(--panel);border:1px solid var(--border);border-radius:8px 8px 0 0;padding:10px 14px;margin:24px 0 0;font-size:14px;color:var(--muted)}
+em{color:var(--muted)}
+code{background:var(--code-bg);padding:2px 5px;border-radius:4px;font-size:0.9em}
+pre{background:var(--code-bg);padding:14px;border-radius:8px;overflow-x:auto}
+ul{padding-left:22px}
+li{margin:6px 0}
+details{background:var(--panel);border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:2px 14px 14px;margin-bottom:8px}
+summary{cursor:pointer;color:var(--accent);padding:10px 0;font-weight:600;font-size:13px}
+hr{border:none;border-top:1px solid var(--border);margin:36px 0}
+a{color:var(--accent)}
+.crumbs{color:var(--muted);font-size:13px;margin-bottom:8px}
+.nav-footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+@media (max-width:800px){body{flex-direction:column}nav{width:100%;height:auto;position:relative}main{padding:24px}}
+</style>
+</head>
+<body>
+<nav>
+  <h1>CCA-F Self-Taught Course</h1>
+  <div class="sub">Claude Certified Architect — Foundations</div>
+  <a class="active" href="index.html">Course Home</a>
+<a class="" href="week1.html">Week 1 — Agentic Architecture (27%)</a>
+<a class="" href="week2a.html">Week 2a — Tool Design & MCP (18%)</a>
+<a class="" href="week2b.html">Week 2b — Claude Code Config (20%)</a>
+<a class="" href="week3.html">Week 3 — Prompt Engineering (20%)</a>
+<a class="" href="week4.html">Week 4 — Context & Reliability (15%)</a>
+  <div class="nav-footer">Compiled from learn-claude plugin content + guide_en.md.<br>Answers collapsed — click to reveal.</div>
+</nav>
+<main>
+<h1>CCA-F Self-Taught Course — Full Material</h1>
+<p>Compiled from <code>learn-claude/content/topics/</code> (lessons) and <code>learn-claude/content/bank/</code> (150-question bank).</p>
+<p>Each week file below is self-contained: read the lesson, study key facts and exam traps, then answer practice questions (answers collapsed under each question).</p>
+<ul>
+<li><a href="week1.html">Week 1 — Domain 1: Agentic Architecture &amp; Orchestration (27%)</a></li>
+<li><a href="week2a.html">Week 2a — Domain 2: Tool Design &amp; MCP (18%)</a></li>
+<li><a href="week2b.html">Week 2b — Domain 3: Claude Code Configuration (20%)</a></li>
+<li><a href="week3.html">Week 3 — Domain 4: Prompt Engineering &amp; Structured Output (20%)</a></li>
+<li><a href="week4.html">Week 4 — Domain 5: Context Management &amp; Reliability (15%)</a></li>
+</ul>
+</main>
+</body>
+</html>
